@@ -141,24 +141,26 @@ export const ProjectRoom: React.FC<ProjectRoomProps> = ({
               variant="compact"
             />
 
-            <Magnetic strength={0.18} disableOnTouch className="hidden md:block">
-              <Shine
-                enableOnHover
-                color="rgba(255, 248, 232, 0.4)"
-                opacity={0.45}
-                duration={850}
-                asChild
-              >
-                <button
-                  type="button"
-                  onClick={scrollToCommissionForm}
-                  className="flex h-10 shrink-0 items-center gap-2 border border-[var(--accent-gallery)] bg-[var(--accent-gallery)] px-3.5 font-mono-plaque text-[10px] tracking-[0.16em] whitespace-nowrap text-[#FAF9F5] uppercase transition-all duration-300 hover:opacity-90 active:scale-[0.98]"
+            <div className="hidden md:block">
+              <Magnetic strength={0.18} disableOnTouch>
+                <Shine
+                  enableOnHover
+                  color="rgba(255, 248, 232, 0.4)"
+                  opacity={0.45}
+                  duration={850}
+                  asChild
                 >
-                  <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span>Liên hệ thiết kế phong cách này</span>
-                </button>
-              </Shine>
-            </Magnetic>
+                  <button
+                    type="button"
+                    onClick={scrollToCommissionForm}
+                    className="flex h-10 shrink-0 items-center gap-2 border border-[var(--accent-gallery)] bg-[var(--accent-gallery)] px-3.5 font-mono-plaque text-[10px] tracking-[0.16em] whitespace-nowrap text-[#FAF9F5] uppercase transition-all duration-300 hover:opacity-90 active:scale-[0.98]"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <span>Liên hệ thiết kế phong cách này</span>
+                  </button>
+                </Shine>
+              </Magnetic>
+            </div>
           </div>
         </div>
       </header>

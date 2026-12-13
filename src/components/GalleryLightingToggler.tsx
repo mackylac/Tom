@@ -217,18 +217,22 @@ export const GalleryLightingToggler: React.FC<GalleryLightingTogglerProps> = ({
             type="button"
             onClick={triggerLampSwitch}
             aria-label="Chuyển đổi chế độ ánh sáng phòng tranh"
-            className="flex h-10 shrink-0 items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-plaque)] px-2.5 font-mono-plaque text-[10px] tracking-[0.15em] whitespace-nowrap text-[var(--text-primary)] uppercase backdrop-blur-md transition-all duration-300 hover:border-[var(--accent-gallery)] hover:shadow-[0_0_20px_-4px_rgba(223,190,136,0.38)] active:scale-[0.97] sm:px-3.5"
+            className="flex h-10 min-w-10 shrink-0 items-center justify-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-plaque)] px-2.5 font-mono-plaque text-[10px] tracking-[0.15em] whitespace-nowrap text-[var(--text-primary)] uppercase backdrop-blur-md transition-all duration-300 hover:border-[var(--accent-gallery)] hover:shadow-[0_0_20px_-4px_rgba(223,190,136,0.38)] active:scale-[0.97] sm:px-3.5"
           >
             {animatedLampIcon('h-3.5 w-3.5', 1.6)}
             {!isSpotlight ? (
               <>
                 <span className="hidden sm:inline">Daylight Paper</span>
-                <span className="text-[var(--text-muted)]">#F7F6F2</span>
+                <span className="hidden text-[var(--text-muted)] md:inline">
+                  #F7F6F2
+                </span>
               </>
             ) : (
               <>
                 <span className="hidden sm:inline">Spotlight Velvet</span>
-                <span className="text-[var(--text-secondary)]">#0E0E0E</span>
+                <span className="hidden text-[var(--text-secondary)] md:inline">
+                  #0E0E0E
+                </span>
               </>
             )}
           </button>

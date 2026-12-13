@@ -107,7 +107,7 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
     >
       {/* Adaptive Top Gallery Navigation Bar (Liquid Glass Optical Surface) */}
       <header className="pt-safe liquid-glass-header sticky top-0 z-30 border-b border-[var(--border-hairline)]">
-        <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-4 px-4 sm:h-22 sm:px-10 md:h-24 lg:px-16">
+        <div className="mx-auto flex h-18 max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-22 sm:px-10 md:h-24 lg:px-16">
           {/* Studio Identity & Transparent Cutout Logo (Editable from /admin) */}
           <a
             href="#top"
@@ -115,51 +115,53 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
               e.preventDefault();
               scrollToTopHall();
             }}
-            className="group flex items-center gap-3.5 text-left sm:gap-4 md:gap-5"
+            className="group flex min-w-0 flex-1 items-center gap-2.5 text-left sm:gap-4 md:gap-5"
           >
             {siteSettings.showAvatarInHeader !== false &&
               siteSettings.brandAvatar && (
                 <img
                   src={siteSettings.brandAvatar}
                   alt={siteSettings.brandName}
-                  className="brand-logo-adaptive bg-transparent border-none shadow-none object-contain h-16 sm:h-20 md:h-24 w-auto -my-2 shrink-0 transition-transform duration-500 hover:scale-105"
+                  className="brand-logo-adaptive bg-transparent border-none shadow-none object-contain h-13 sm:h-20 md:h-24 w-auto -my-2 shrink-0 transition-transform duration-500 hover:scale-105"
                 />
               )}
-            <div className="flex flex-col justify-center gap-0.5 lg:flex-row lg:items-baseline lg:gap-4">
-              <span className="whitespace-nowrap text-2xl sm:text-3xl md:text-4xl font-serif font-semibold tracking-tight leading-none text-[var(--text-primary)]">
+            <div className="flex min-w-0 flex-col justify-center gap-0.5 lg:flex-row lg:items-baseline lg:gap-4">
+              <span className="truncate whitespace-nowrap text-2xl sm:text-3xl md:text-4xl font-serif font-semibold tracking-tight leading-none text-[var(--text-primary)]">
                 {siteSettings.brandName}
               </span>
-              <span className="hidden font-mono-plaque text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase lg:inline">
+              <span className="hidden font-mono-plaque text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase xl:inline">
                 {siteSettings.brandSubtitle}
               </span>
             </div>
           </a>
 
-          {/* Right Controls: Animate UI ThemeToggler + Magnetic Shine Commission CTA */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Right Controls: Gallery Dimmer Switch + Desktop Commission CTA (Hidden on Mobile so brand title always breathes) */}
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <GalleryLightingToggler
               lightingMode={lightingMode}
               onChangeLightingMode={setLightingMode}
               variant="full"
             />
 
-            <Magnetic strength={0.18} disableOnTouch className="hidden sm:block">
-              <Shine
-                enableOnHover
-                color="rgba(255, 248, 232, 0.35)"
-                opacity={0.42}
-                duration={850}
-                asChild
-              >
-                <button
-                  type="button"
-                  onClick={scrollToContact}
-                  className="flex h-10 shrink-0 items-center gap-2 border border-[var(--text-primary)] bg-[var(--text-primary)] px-3.5 font-mono-plaque text-[10px] tracking-[0.16em] whitespace-nowrap text-[var(--bg-wall)] uppercase transition-all duration-300 hover:border-[var(--accent-gallery)] hover:bg-[var(--accent-gallery)] hover:text-[#FAF9F5]"
+            <div className="hidden md:block">
+              <Magnetic strength={0.18} disableOnTouch>
+                <Shine
+                  enableOnHover
+                  color="rgba(255, 248, 232, 0.35)"
+                  opacity={0.42}
+                  duration={850}
+                  asChild
                 >
-                  <span>Đặt Lịch Tư Vấn</span>
-                </button>
-              </Shine>
-            </Magnetic>
+                  <button
+                    type="button"
+                    onClick={scrollToContact}
+                    className="flex h-10 shrink-0 items-center gap-2 border border-[var(--text-primary)] bg-[var(--text-primary)] px-3.5 font-mono-plaque text-[10px] tracking-[0.16em] whitespace-nowrap text-[var(--bg-wall)] uppercase transition-all duration-300 hover:border-[var(--accent-gallery)] hover:bg-[var(--accent-gallery)] hover:text-[#FAF9F5]"
+                  >
+                    <span>Đặt Lịch Tư Vấn</span>
+                  </button>
+                </Shine>
+              </Magnetic>
+            </div>
           </div>
         </div>
       </header>
