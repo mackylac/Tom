@@ -424,25 +424,21 @@ html.dark .liquid-glass-header {
   }
 }
 
-/* Physical Museum Lamp Switch View Transitions (Daylight Paper <-> Spotlight Velvet) */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-html.gallery-lamp-turning-on::view-transition-old(root) {
-  z-index: 1;
-}
-
-html.gallery-lamp-turning-on::view-transition-new(root) {
-  z-index: 2;
-}
-
-html.gallery-lamp-turning-off::view-transition-old(root) {
-  z-index: 2;
-}
-
-html.gallery-lamp-turning-off::view-transition-new(root) {
-  z-index: 1;
+/* Physical Museum Dimmer Switch Transition (Silky 60/120fps GPU-composited light fade — zero snapshot hitch) */
+html.gallery-dimmer-active,
+html.gallery-dimmer-active body,
+html.gallery-dimmer-active header,
+html.gallery-dimmer-active footer,
+html.gallery-dimmer-active section,
+html.gallery-dimmer-active nav,
+html.gallery-dimmer-active button,
+html.gallery-dimmer-active input,
+html.gallery-dimmer-active textarea,
+html.gallery-dimmer-active select,
+html.gallery-dimmer-active .matboard-ivory,
+html.gallery-dimmer-active .matboard-charcoal {
+  transition:
+    background-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 480ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }

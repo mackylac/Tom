@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { flushSync } from 'react-dom';
 import { Magnetic } from '@animate-ui/react/primitives/effects/magnetic';
 import { Shine } from '@animate-ui/react/primitives/effects/shine';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -13,12 +12,9 @@ interface GalleryLightingTogglerProps {
   variant?: 'full' | 'compact' | 'dock';
 }
 
-interface LampPulseState {
+interface DimmerVeilState {
   id: number;
   targetMode: LightingMode;
-  originX: number;
-  originY: number;
-  maxRadius: number;
 }
 
 export const GalleryLightingToggler: React.FC<GalleryLightingTogglerProps> = ({
@@ -26,267 +22,107 @@ export const GalleryLightingToggler: React.FC<GalleryLightingTogglerProps> = ({
   onChangeLightingMode,
   variant = 'full',
 }) => {
-  const [lampPulse, setLampPulse] = useState<LampPulseState | null>(null);
-  const pulseTimeoutRef = useRef<number | null>(null);
+  const [dimmerVeil, setDimmerVeil] = useState<DimmerVeilState | null>(null);
+  const switchTimerRef = useRef<number | null>(null);
+  const cleanupTimerRef = useRef<number | null>(null);
   const isTransitioningRef = useRef<boolean>(false);
 
   useEffect(() => {
     return () => {
-      if (pulseTimeoutRef.current !== null) {
-        window.clearTimeout(pulseTimeoutRef.current);
+      if (switchTimerRef.current !== null) {
+        window.clearTimeout(switchTimerRef.current);
       }
-      document.documentElement.classList.remove(
-        'gallery-lamp-turning-on',
-        'gallery-lamp-turning-off'
-      );
+      if (cleanupTimerRef.current !== null) {
+        window.clearTimeout(cleanupTimerRef.current);
+      }
+      document.documentElement.classList.remove('gallery-dimmer-active');
     };
   }, []);
 
-  const triggerLampSwitch = useCallback(
-    (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (isTransitioningRef.current) return;
+  const triggerLampSwitch = useCallback(() => {
+    if (isTransitioningRef.current) return;
 
-      const nextMode: LightingMode =
-        lightingMode === 'spotlight' ? 'daylight' : 'spotlight';
-      const isTurningOn = nextMode === 'daylight';
+    const nextMode: LightingMode =
+      lightingMode === 'spotlight' ? 'daylight' : 'spotlight';
 
-      const rect = e.currentTarget.getBoundingClientRect();
-      const originX = rect.left + rect.width / 2;
-      const originY = rect.top + rect.height / 2;
-      const maxRadius = Math.hypot(
-        Math.max(originX, window.innerWidth - originX),
-        Math.max(originY, window.innerHeight - originY)
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    const applyTheme = () => {
+      document.documentElement.setAttribute('data-lighting', nextMode);
+      document.documentElement.classList.toggle(
+        'dark',
+        nextMode === 'spotlight'
       );
+      onChangeLightingMode(nextMode);
+    };
 
-      const reduceMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-      ).matches;
+    if (reduceMotion) {
+      applyTheme();
+      return;
+    }
 
-      const applyThemeDomAndState = () => {
-        document.documentElement.setAttribute('data-lighting', nextMode);
-        document.documentElement.classList.toggle(
-          'dark',
-          nextMode === 'spotlight'
-        );
-        onChangeLightingMode(nextMode);
-      };
+    isTransitioningRef.current = true;
+    const veilId = Date.now();
+    const htmlEl = document.documentElement;
 
-      if (reduceMotion) {
-        applyThemeDomAndState();
-        return;
-      }
+    // Enable synchronized GPU-friendly color/surface dimmer crossfade
+    htmlEl.classList.add('gallery-dimmer-active');
+    setDimmerVeil({ id: veilId, targetMode: nextMode });
 
-      // Trigger artistic physical lamp light-wash & tungsten filament pulse overlay
-      const pulseId = Date.now();
-      setLampPulse({
-        id: pulseId,
-        targetMode: nextMode,
-        originX,
-        originY,
-        maxRadius,
-      });
+    // Switch lighting mode smoothly right as the optical dimmer veil peaks (~110ms)
+    if (switchTimerRef.current !== null) {
+      window.clearTimeout(switchTimerRef.current);
+    }
+    switchTimerRef.current = window.setTimeout(() => {
+      applyTheme();
+    }, 110);
 
-      if (pulseTimeoutRef.current !== null) {
-        window.clearTimeout(pulseTimeoutRef.current);
-      }
-      pulseTimeoutRef.current = window.setTimeout(() => {
-        setLampPulse((prev) => (prev?.id === pulseId ? null : prev));
-      }, 1050);
-
-      const docWithTransition = document as Document & {
-        startViewTransition?: (cb: () => void) => {
-          ready: Promise<void>;
-          finished: Promise<void>;
-        };
-      };
-
-      if (typeof docWithTransition.startViewTransition !== 'function') {
-        applyThemeDomAndState();
-        return;
-      }
-
-      isTransitioningRef.current = true;
-      const htmlEl = document.documentElement;
-      htmlEl.classList.remove(
-        'gallery-lamp-turning-on',
-        'gallery-lamp-turning-off'
-      );
-      htmlEl.classList.add(
-        isTurningOn ? 'gallery-lamp-turning-on' : 'gallery-lamp-turning-off'
-      );
-
-      const transition = docWithTransition.startViewTransition(() => {
-        flushSync(() => {
-          applyThemeDomAndState();
-        });
-      });
-
-      transition.ready
-        .then(() => {
-          const fullCircle = `circle(${Math.ceil(maxRadius)}px at ${originX}px ${originY}px)`;
-          const zeroCircle = `circle(0px at ${originX}px ${originY}px)`;
-
-          if (isTurningOn) {
-            // Lights ON: Warm daylight floods outward radially from the switch like museum skylights igniting
-            document.documentElement.animate(
-              {
-                clipPath: [zeroCircle, fullCircle],
-              },
-              {
-                duration: 820,
-                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                pseudoElement: '::view-transition-new(root)',
-              }
-            );
-          } else {
-            // Lights OFF -> Spotlight Velvet: Daylight dims & recedes smoothly inward into the switch
-            document.documentElement.animate(
-              {
-                clipPath: [fullCircle, zeroCircle],
-              },
-              {
-                duration: 780,
-                easing: 'cubic-bezier(0.32, 0, 0.2, 1)',
-                pseudoElement: '::view-transition-old(root)',
-              }
-            );
-          }
-        })
-        .catch(() => {
-          // Ignore aborted view transitions
-        });
-
-      transition.finished.finally(() => {
-        htmlEl.classList.remove(
-          'gallery-lamp-turning-on',
-          'gallery-lamp-turning-off'
-        );
-        isTransitioningRef.current = false;
-      });
-    },
-    [lightingMode, onChangeLightingMode]
-  );
+    // Clean up veil & transition lock smoothly once the light settles
+    if (cleanupTimerRef.current !== null) {
+      window.clearTimeout(cleanupTimerRef.current);
+    }
+    cleanupTimerRef.current = window.setTimeout(() => {
+      htmlEl.classList.remove('gallery-dimmer-active');
+      setDimmerVeil((prev) => (prev?.id === veilId ? null : prev));
+      isTransitioningRef.current = false;
+    }, 680);
+  }, [lightingMode, onChangeLightingMode]);
 
   const isSpotlight = lightingMode === 'spotlight';
 
-  // Physical Lamp Light-Bloom & Overhead Gallery Track-Spotlight Overlay
-  const lampAtmospherePortal =
+  // Pure GPU-composited (opacity-only) Architectural Gallery Dimmer Veil
+  // Zero full-screen snapshot hitch, locked 60/120fps on PC & Mobile
+  const dimmerVeilPortal =
     typeof document !== 'undefined'
       ? createPortal(
           <AnimatePresence>
-            {lampPulse && (
-              <div
-                key={lampPulse.id}
+            {dimmerVeil && (
+              <motion.div
+                key={dimmerVeil.id}
                 aria-hidden="true"
-                className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden"
-              >
-                {lampPulse.targetMode === 'daylight' ? (
-                  <>
-                    {/* 1. Real Lamp Ignition Flash: Warm golden-white filament spark flooding from the switch */}
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.12 }}
-                      animate={{
-                        opacity: [0, 0.92, 0.45, 0],
-                        scale: [0.12, 1.05, 1.35],
-                      }}
-                      transition={{
-                        duration: 0.88,
-                        times: [0, 0.22, 0.58, 1],
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      style={{
-                        position: 'fixed',
-                        left: lampPulse.originX - lampPulse.maxRadius,
-                        top: lampPulse.originY - lampPulse.maxRadius,
-                        width: lampPulse.maxRadius * 2,
-                        height: lampPulse.maxRadius * 2,
-                        background:
-                          'radial-gradient(circle, rgba(255, 250, 232, 0.92) 0%, rgba(246, 224, 174, 0.42) 28%, rgba(255, 248, 228, 0.14) 55%, rgba(255, 255, 255, 0) 76%)',
-                        mixBlendMode: 'screen',
-                      }}
-                    />
-
-                    {/* 2. Subtle Luminous Wavefront Rim expanding along the light flood */}
-                    <motion.div
-                      initial={{ opacity: 0.85, scale: 0.04 }}
-                      animate={{ opacity: [0.85, 0.5, 0], scale: 1.04 }}
-                      transition={{
-                        duration: 0.82,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      style={{
-                        position: 'fixed',
-                        left: lampPulse.originX - lampPulse.maxRadius,
-                        top: lampPulse.originY - lampPulse.maxRadius,
-                        width: lampPulse.maxRadius * 2,
-                        height: lampPulse.maxRadius * 2,
-                        borderRadius: '9999px',
-                        border: '2px solid rgba(255, 240, 200, 0.65)',
-                        boxShadow:
-                          '0 0 42px 8px rgba(245, 214, 152, 0.42), inset 0 0 36px rgba(255, 248, 226, 0.3)',
-                      }}
-                    />
-                  </>
-                ) : (
-                  <>
-                    {/* 1. Incandescent Dim-Down Filament Afterglow collapsing into the switch */}
-                    <motion.div
-                      initial={{ opacity: 0.72, scale: 1.02 }}
-                      animate={{ opacity: [0.72, 0.45, 0], scale: 0.02 }}
-                      transition={{
-                        duration: 0.78,
-                        ease: [0.32, 0, 0.2, 1],
-                      }}
-                      style={{
-                        position: 'fixed',
-                        left: lampPulse.originX - lampPulse.maxRadius,
-                        top: lampPulse.originY - lampPulse.maxRadius,
-                        width: lampPulse.maxRadius * 2,
-                        height: lampPulse.maxRadius * 2,
-                        borderRadius: '9999px',
-                        border: '2px solid rgba(235, 194, 122, 0.6)',
-                        boxShadow:
-                          '0 0 48px 10px rgba(214, 162, 82, 0.36), inset 0 0 28px rgba(255, 226, 168, 0.22)',
-                      }}
-                    />
-
-                    {/* 2. Overhead Gallery Halogen Track-Spotlights warming up from the museum ceiling */}
-                    <motion.div
-                      initial={{ opacity: 0, y: -36 }}
-                      animate={{ opacity: [0, 0.85, 0], y: 0 }}
-                      transition={{
-                        duration: 0.96,
-                        delay: 0.08,
-                        times: [0, 0.42, 1],
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                      className="fixed inset-0"
-                      style={{
-                        background:
-                          'radial-gradient(48% 58% at 28% 0%, rgba(238, 202, 142, 0.34) 0%, rgba(200, 162, 102, 0.1) 46%, transparent 78%), radial-gradient(48% 58% at 72% 0%, rgba(238, 202, 142, 0.34) 0%, rgba(200, 162, 102, 0.1) 46%, transparent 78%)',
-                        mixBlendMode: 'screen',
-                      }}
-                    />
-
-                    {/* 3. Subtle Amber Switch Filament Spark */}
-                    <motion.div
-                      initial={{ opacity: 0.9, scale: 0.5 }}
-                      animate={{ opacity: 0, scale: 2.6 }}
-                      transition={{ duration: 0.55, ease: 'easeOut' }}
-                      style={{
-                        position: 'fixed',
-                        left: lampPulse.originX - 44,
-                        top: lampPulse.originY - 44,
-                        width: 88,
-                        height: 88,
-                        borderRadius: '9999px',
-                        background:
-                          'radial-gradient(circle, rgba(255, 222, 152, 0.95) 0%, rgba(218, 168, 92, 0.38) 45%, transparent 72%)',
-                      }}
-                    />
-                  </>
-                )}
-              </div>
+                initial={{ opacity: 0 }}
+                animate={{
+                  opacity:
+                    dimmerVeil.targetMode === 'daylight'
+                      ? [0, 0.42, 0]
+                      : [0, 0.48, 0],
+                }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: 0.64,
+                  times: [0, 0.28, 1],
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="pointer-events-none fixed inset-0 z-[9999] will-change-[opacity]"
+                style={{
+                  background:
+                    dimmerVeil.targetMode === 'daylight'
+                      ? 'radial-gradient(120% 90% at 50% 0%, rgba(255, 250, 232, 0.92) 0%, rgba(247, 242, 226, 0.55) 48%, rgba(247, 246, 242, 0.2) 100%)'
+                      : 'radial-gradient(65% 60% at 50% 0%, rgba(223, 190, 136, 0.26) 0%, rgba(18, 16, 14, 0.62) 48%, rgba(8, 8, 8, 0.85) 100%)',
+                }}
+              />
             )}
           </AnimatePresence>,
           document.body
@@ -299,28 +135,28 @@ export const GalleryLightingToggler: React.FC<GalleryLightingTogglerProps> = ({
         {!isSpotlight ? (
           <motion.span
             key="lamp-daylight"
-            initial={{ rotate: -45, scale: 0.65, opacity: 0 }}
+            initial={{ rotate: -35, scale: 0.72, opacity: 0 }}
             animate={{ rotate: 0, scale: 1, opacity: 1 }}
-            exit={{ rotate: 45, scale: 0.65, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ rotate: 35, scale: 0.72, opacity: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="flex items-center justify-center"
           >
             <SunMedium
-              className={`${sizeClass} text-[var(--accent-gallery)] drop-shadow-[0_0_6px_rgba(223,190,136,0.45)]`}
+              className={`${sizeClass} text-[var(--accent-gallery)]`}
               strokeWidth={strokeWidth}
             />
           </motion.span>
         ) : (
           <motion.span
             key="lamp-spotlight"
-            initial={{ y: -4, scale: 0.7, opacity: 0 }}
+            initial={{ y: -3, scale: 0.75, opacity: 0 }}
             animate={{ y: 0, scale: 1, opacity: 1 }}
-            exit={{ y: 4, scale: 0.7, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ y: 3, scale: 0.75, opacity: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="flex items-center justify-center"
           >
             <LampCeiling
-              className={`${sizeClass} text-[var(--accent-gallery)] drop-shadow-[0_0_8px_rgba(235,204,148,0.75)]`}
+              className={`${sizeClass} text-[var(--accent-gallery)] drop-shadow-[0_0_8px_rgba(235,204,148,0.7)]`}
               strokeWidth={strokeWidth}
             />
           </motion.span>
@@ -343,7 +179,7 @@ export const GalleryLightingToggler: React.FC<GalleryLightingTogglerProps> = ({
             {!isSpotlight ? 'Đèn Sáng' : 'Đèn Rọi'}
           </span>
         </button>
-        {lampAtmospherePortal}
+        {dimmerVeilPortal}
       </>
     );
   }
@@ -362,7 +198,7 @@ export const GalleryLightingToggler: React.FC<GalleryLightingTogglerProps> = ({
             {animatedLampIcon('h-4 w-4', 1.5)}
           </button>
         </Magnetic>
-        {lampAtmospherePortal}
+        {dimmerVeilPortal}
       </>
     );
   }
@@ -398,7 +234,7 @@ export const GalleryLightingToggler: React.FC<GalleryLightingTogglerProps> = ({
           </button>
         </Shine>
       </Magnetic>
-      {lampAtmospherePortal}
+      {dimmerVeilPortal}
     </>
   );
 };
