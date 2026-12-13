@@ -423,3 +423,26 @@ html.dark .liquid-glass-header {
     animation-play-state: paused;
   }
 }
+
+/* Physical Museum Lamp Switch View Transitions (Daylight Paper <-> Spotlight Velvet) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.gallery-lamp-turning-on::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.gallery-lamp-turning-on::view-transition-new(root) {
+  z-index: 2;
+}
+
+html.gallery-lamp-turning-off::view-transition-old(root) {
+  z-index: 2;
+}
+
+html.gallery-lamp-turning-off::view-transition-new(root) {
+  z-index: 1;
+}
