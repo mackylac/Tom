@@ -306,6 +306,10 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     document.documentElement.setAttribute('data-lighting', lightingMode);
+    document.documentElement.classList.toggle(
+      'dark',
+      lightingMode === 'spotlight'
+    );
     saveLightingToStorage(lightingMode);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {

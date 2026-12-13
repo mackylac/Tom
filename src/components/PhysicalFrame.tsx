@@ -1,4 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
+import { Magnetic } from '@animate-ui/react/primitives/effects/magnetic';
+import { Shine } from '@animate-ui/react/primitives/effects/shine';
 import {
   motion,
   useMotionTemplate,
@@ -386,16 +388,26 @@ export const PhysicalFrame: React.FC<PhysicalFrameProps> = ({
                 <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => onSelectProject(project.id)}
-              aria-label={`Mở phòng trưng bày ${project.title}`}
-              className="flex h-11 items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-plaque)] px-3.5 font-mono-plaque text-[10px] tracking-[0.16em] whitespace-nowrap text-[var(--text-primary)] uppercase transition-all duration-300 group-hover:border-[var(--accent-gallery)] group-hover:bg-[var(--accent-gallery)] group-hover:text-[#FAF9F5] active:scale-[0.96]"
-            >
-              <span className="hidden sm:inline">Vào Phòng Tranh</span>
-              <span className="sm:hidden">Xem</span>
-              <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
-            </button>
+            <Magnetic strength={0.2} disableOnTouch>
+              <Shine
+                enableOnHover
+                color="rgba(255, 248, 232, 0.35)"
+                opacity={0.45}
+                duration={850}
+                asChild
+              >
+                <button
+                  type="button"
+                  onClick={() => onSelectProject(project.id)}
+                  aria-label={`Mở phòng trưng bày ${project.title}`}
+                  className="flex h-11 items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-plaque)] px-3.5 font-mono-plaque text-[10px] tracking-[0.16em] whitespace-nowrap text-[var(--text-primary)] uppercase transition-all duration-300 group-hover:border-[var(--accent-gallery)] group-hover:bg-[var(--accent-gallery)] group-hover:text-[#FAF9F5] active:scale-[0.96]"
+                >
+                  <span className="hidden sm:inline">Vào Phòng Tranh</span>
+                  <span className="sm:hidden">Xem</span>
+                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+              </Shine>
+            </Magnetic>
           </div>
         </div>
       </motion.div>

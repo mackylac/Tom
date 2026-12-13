@@ -1,14 +1,17 @@
 import React, { useRef, useState } from 'react';
+import { Blur } from '@animate-ui/react/primitives/effects/blur';
+import { Magnetic } from '@animate-ui/react/primitives/effects/magnetic';
+import { Shine } from '@animate-ui/react/primitives/effects/shine';
+import { SplittingText } from '@animate-ui/react/primitives/texts/splitting';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  LampCeiling,
   Lock,
   Sparkles,
-  SunMedium,
 } from 'lucide-react';
+import { GalleryLightingToggler } from '../components/GalleryLightingToggler';
 import { LightboxModal } from '../components/LightboxModal';
 import { SmartGalleryGrid } from '../components/SmartGalleryGrid';
 import { usePortfolio } from '../context/PortfolioContext';
@@ -29,7 +32,7 @@ export const ProjectRoom: React.FC<ProjectRoomProps> = ({
   onSelectProject,
   onOpenAdmin,
 }) => {
-  const { lightingMode, toggleLightingMode, siteSettings } = usePortfolio();
+  const { lightingMode, setLightingMode, siteSettings } = usePortfolio();
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const commissionSectionRef = useRef<HTMLElement>(null);
@@ -79,36 +82,38 @@ export const ProjectRoom: React.FC<ProjectRoomProps> = ({
         filter: 'blur(4px)',
       }}
       transition={{ duration: 0.68, ease: [0.16, 1, 0.3, 1] }}
-      className="min-h-[100dvh] bg-[var(--bg-wall)] pb-24 text-[var(--text-primary)] md:pb-0"
+      className="min-h-[100dvh] bg-transparent pb-24 text-[var(--text-primary)] md:pb-0"
     >
-      {/* Adaptive Sub-page Sticky Header (Pure Visitor Experience) */}
-      <header className="pt-safe sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-md">
-        <div className="mx-auto flex min-h-18 max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-4 py-2 sm:min-h-20 sm:px-10 md:min-h-22 lg:px-16">
+      {/* Adaptive Sub-page Sticky Header (Liquid Glass Optical Surface) */}
+      <header className="pt-safe liquid-glass-header sticky top-0 z-30 border-b border-[var(--border-hairline)]">
+        <div className="mx-auto flex h-20 max-w-[1440px] flex-nowrap items-center justify-between gap-3 px-4 sm:h-22 sm:px-10 md:h-24 lg:px-16">
           {/* Left: Back to Main Exhibition Hall + Transparent Cutout Brand Identity */}
-          <div className="flex items-center gap-3.5 md:gap-4">
-            <button
-              type="button"
-              onClick={onBackToHall}
-              className="group flex h-10 shrink-0 items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-plaque)] px-3 font-mono-plaque text-[10.5px] tracking-[0.15em] whitespace-nowrap text-[var(--text-primary)] uppercase transition-all duration-300 hover:border-[var(--accent-gallery)] hover:bg-[var(--accent-gallery)] hover:text-[#FAF9F5] active:scale-[0.98] sm:px-3.5 sm:text-[11px]"
-            >
-              <ArrowLeft
-                className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-0.5"
-                strokeWidth={1.5}
-              />
-              <span>← Quay lại Sảnh Triển Lãm</span>
-            </button>
+          <div className="flex min-w-0 items-center gap-4 md:gap-5">
+            <Magnetic strength={0.18} disableOnTouch>
+              <button
+                type="button"
+                onClick={onBackToHall}
+                className="group flex h-10 shrink-0 items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-plaque)]/85 px-3 font-mono-plaque text-[10.5px] tracking-[0.15em] whitespace-nowrap text-[var(--text-primary)] uppercase backdrop-blur-md transition-all duration-300 hover:border-[var(--accent-gallery)] hover:bg-[var(--accent-gallery)] hover:text-[#FAF9F5] active:scale-[0.98] sm:px-3.5 sm:text-[11px]"
+              >
+                <ArrowLeft
+                  className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-0.5"
+                  strokeWidth={1.5}
+                />
+                <span>Quay lại Sảnh Triển Lãm</span>
+              </button>
+            </Magnetic>
 
             <button
               type="button"
               onClick={onBackToHall}
-              className="hidden items-center gap-3.5 text-left md:flex md:gap-4"
+              className="hidden shrink-0 items-center gap-3.5 text-left md:flex md:gap-4"
             >
               {siteSettings.showAvatarInHeader !== false &&
                 siteSettings.brandAvatar && (
                   <img
                     src={siteSettings.brandAvatar}
                     alt={siteSettings.brandName}
-                    className="bg-transparent border-none shadow-none object-contain h-11 md:h-14 w-auto transition-transform duration-500 hover:scale-105"
+                    className="bg-transparent border-none shadow-none object-contain h-14 sm:h-18 md:h-22 w-auto -my-2 shrink-0 transition-transform duration-500 hover:scale-105"
                   />
                 )}
               <span className="whitespace-nowrap text-2xl sm:text-3xl md:text-4xl font-serif font-semibold tracking-tight leading-none text-[var(--text-primary)]">
@@ -117,47 +122,43 @@ export const ProjectRoom: React.FC<ProjectRoomProps> = ({
             </button>
           </div>
 
-          {/* Center: Active Project Title */}
-          <div className="hidden items-center gap-2.5 font-mono-plaque text-xs tracking-[0.18em] uppercase xl:flex">
-            <span className="text-[var(--accent-gallery)]">
+          {/* Center: Active Project Title (2XL wide screens only to keep single-row alignment crisp) */}
+          <div className="hidden min-w-0 items-center gap-2.5 font-mono-plaque text-xs tracking-[0.18em] uppercase 2xl:flex">
+            <span className="shrink-0 text-[var(--accent-gallery)]">
               EXHIBIT NO. {project.exhibitNumber}
             </span>
             <span className="text-[var(--border-strong)]">/</span>
-            <span className="font-serif-gallery text-lg font-normal tracking-normal text-[var(--text-primary)] normal-case">
+            <span className="truncate font-serif-gallery text-lg font-normal tracking-normal text-[var(--text-primary)] normal-case">
               {project.title}
             </span>
           </div>
 
-          {/* Right: Lighting Toggle + Commission Style CTA */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleLightingMode}
-              title="Đổi chế độ ánh sáng phòng tranh"
-              aria-label="Đổi chế độ ánh sáng phòng tranh"
-              className="flex h-10 w-10 items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-plaque)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gallery)]"
-            >
-              {lightingMode === 'daylight' ? (
-                <SunMedium
-                  className="h-4 w-4 text-[var(--accent-gallery)]"
-                  strokeWidth={1.5}
-                />
-              ) : (
-                <LampCeiling
-                  className="h-4 w-4 text-[var(--accent-gallery)]"
-                  strokeWidth={1.5}
-                />
-              )}
-            </button>
+          {/* Right: Animate UI ThemeToggler + Magnetic Shine Commission Style CTA */}
+          <div className="flex shrink-0 items-center gap-2">
+            <GalleryLightingToggler
+              lightingMode={lightingMode}
+              onChangeLightingMode={setLightingMode}
+              variant="compact"
+            />
 
-            <button
-              type="button"
-              onClick={scrollToCommissionForm}
-              className="hidden h-10 shrink-0 items-center gap-2 border border-[var(--accent-gallery)] bg-[var(--accent-gallery)] px-3.5 font-mono-plaque text-[10px] tracking-[0.16em] whitespace-nowrap text-[#FAF9F5] uppercase transition-all duration-300 hover:opacity-90 active:scale-[0.98] md:flex"
-            >
-              <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
-              <span>Liên hệ thiết kế phong cách này</span>
-            </button>
+            <Magnetic strength={0.18} disableOnTouch className="hidden md:block">
+              <Shine
+                enableOnHover
+                color="rgba(255, 248, 232, 0.4)"
+                opacity={0.45}
+                duration={850}
+                asChild
+              >
+                <button
+                  type="button"
+                  onClick={scrollToCommissionForm}
+                  className="flex h-10 shrink-0 items-center gap-2 border border-[var(--accent-gallery)] bg-[var(--accent-gallery)] px-3.5 font-mono-plaque text-[10px] tracking-[0.16em] whitespace-nowrap text-[#FAF9F5] uppercase transition-all duration-300 hover:opacity-90 active:scale-[0.98]"
+                >
+                  <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <span>Liên hệ thiết kế phong cách này</span>
+                </button>
+              </Shine>
+            </Magnetic>
           </div>
         </div>
       </header>
@@ -167,22 +168,31 @@ export const ProjectRoom: React.FC<ProjectRoomProps> = ({
         {/* 1. Curatorial Intro Section */}
         <section className="border-b border-[var(--border-hairline)] pt-9 pb-12 sm:pt-12 sm:pb-16 md:pt-20 md:pb-24">
           {/* Top Exhibit Classification Line */}
-          <div className="flex flex-wrap items-center gap-2.5 font-mono-plaque text-[11px] tracking-[0.2em] text-[var(--accent-gallery)] uppercase sm:gap-3 sm:text-xs">
-            <span>EXHIBIT ROOM № {project.exhibitNumber}</span>
-            <span>·</span>
-            <span>{project.category}</span>
-            <span>·</span>
-            <span>{project.location}</span>
-          </div>
+          <Blur inView inViewOnce delay={40} initialBlur={6}>
+            <div className="flex flex-wrap items-center gap-2.5 font-mono-plaque text-[11px] tracking-[0.2em] text-[var(--accent-gallery)] uppercase sm:gap-3 sm:text-xs">
+              <span>EXHIBIT ROOM № {project.exhibitNumber}</span>
+              <span>·</span>
+              <span>{project.category}</span>
+              <span>·</span>
+              <span>{project.location}</span>
+            </div>
+          </Blur>
 
           {/* Monumental Project Title & Subtitle */}
           <div className="mt-4 max-w-5xl space-y-3 sm:space-y-4">
             <h1 className="font-serif-gallery text-3xl leading-[1.07] font-normal tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-[72px] lg:leading-[1.05]">
-              {project.title}
+              <SplittingText
+                type="words"
+                text={project.title}
+                stagger={0.05}
+                className="inline"
+              />
             </h1>
-            <p className="font-serif-gallery text-lg text-[var(--text-secondary)] italic sm:text-2xl">
-              {project.subtitle}
-            </p>
+            <Blur inView inViewOnce delay={160} initialBlur={6}>
+              <p className="font-serif-gallery text-lg text-[var(--text-secondary)] italic sm:text-2xl">
+                {project.subtitle}
+              </p>
+            </Blur>
           </div>
 
           {/* Architectural Specs Grid (Client, Role, Year, Deliverables, Frame Material) */}
@@ -468,8 +478,8 @@ export const ProjectRoom: React.FC<ProjectRoomProps> = ({
         </div>
       </footer>
 
-      {/* Mobile Sticky Bottom Action Bar (One-Handed Thumb Reach for Sub-Page) */}
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-strong)] bg-[var(--bg-glass)] px-3 pt-2.5 backdrop-blur-xl md:hidden">
+      {/* Mobile Sticky Bottom Action Bar (Liquid Glass Thumb Reach for Sub-Page) */}
+      <div className="pb-safe liquid-glass-dock fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-strong)] px-3 pt-2.5 md:hidden">
         <div className="mx-auto flex max-w-md items-center gap-2 pb-1">
           <button
             type="button"

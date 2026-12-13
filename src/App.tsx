@@ -1,5 +1,10 @@
 import React from 'react';
+import {
+  ScrollProgress,
+  ScrollProgressProvider,
+} from '@animate-ui/react/primitives/scroll-progress';
 import { AnimatePresence } from 'framer-motion';
+import { MuseumAmbientCanvas } from './components/MuseumAmbientCanvas';
 import { StudioManagerModal } from './components/StudioManagerModal';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { useGalleryRouter } from './hooks/useGalleryRouter';
@@ -8,7 +13,7 @@ import { ExhibitionHall } from './pages/ExhibitionHall';
 import { ProjectRoom } from './pages/ProjectRoom';
 
 const GalleryApplicationShell: React.FC = () => {
-  const { projects, visibleProjects } = usePortfolio();
+  const { projects, visibleProjects, lightingMode } = usePortfolio();
   const {
     routeMode,
     activeProjectId,
@@ -41,28 +46,42 @@ const GalleryApplicationShell: React.FC = () => {
       : pool[0];
 
   return (
-    <div style={{ perspective: '1400px' }} className="overflow-x-hidden">
-      <AnimatePresence mode="wait">
-        {routeMode === 'project' && activeProject && nextProject ? (
-          <ProjectRoom
-            key={`room-${activeProject.id}`}
-            project={activeProject}
-            nextProject={nextProject}
-            onBackToHall={navigateToHall}
-            onSelectProject={navigateToProject}
-            onOpenAdmin={navigateToAdmin}
-          />
-        ) : (
-          <ExhibitionHall
-            key="main-exhibition-hall"
-            onSelectProject={navigateToProject}
-            onOpenAdmin={navigateToAdmin}
-          />
-        )}
-      </AnimatePresence>
+    <ScrollProgressProvider global>
+      {/* Museum Gold Reading & Scroll Progress Hairline (Animate UI) */}
+      <ScrollProgress
+        mode="scaleX"
+        className="pointer-events-none fixed top-0 right-0 left-0 z-50 h-[2px] origin-left bg-[var(--accent-gallery)]"
+      />
 
-      <StudioManagerModal />
-    </div>
+      {/* Ambient React Three Fiber Museum Light-Wash & Floating Dust Canvas */}
+      <MuseumAmbientCanvas lightingMode={lightingMode} />
+
+      <div
+        style={{ perspective: '1400px' }}
+        className="relative z-10 overflow-x-hidden"
+      >
+        <AnimatePresence mode="wait">
+          {routeMode === 'project' && activeProject && nextProject ? (
+            <ProjectRoom
+              key={`room-${activeProject.id}`}
+              project={activeProject}
+              nextProject={nextProject}
+              onBackToHall={navigateToHall}
+              onSelectProject={navigateToProject}
+              onOpenAdmin={navigateToAdmin}
+            />
+          ) : (
+            <ExhibitionHall
+              key="main-exhibition-hall"
+              onSelectProject={navigateToProject}
+              onOpenAdmin={navigateToAdmin}
+            />
+          )}
+        </AnimatePresence>
+
+        <StudioManagerModal />
+      </div>
+    </ScrollProgressProvider>
   );
 };
 

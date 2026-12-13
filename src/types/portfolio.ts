@@ -60,6 +60,15 @@ export interface SocialLinks {
   linkedin: string;
 }
 
+export interface FeaturedReelItem {
+  id: string;
+  imageUrl: string;
+  title: string;
+  subtitle?: string;
+  /** Optional linked project ID so clicking opens /project/:id */
+  projectId?: string;
+}
+
 export interface SiteSettings {
   brandName: string;
   brandSubtitle: string;
@@ -71,6 +80,11 @@ export interface SiteSettings {
   curatorName?: string;
   /** Whether to display the avatar emblem in the top navigation bar */
   showAvatarInHeader?: boolean;
+  /** Left-to-right Featured Projects Showcase Reel right under the filter bar */
+  featuredReelEnabled?: boolean;
+  featuredReelTitle?: string;
+  featuredReelSpeedSeconds?: number;
+  featuredReelItems?: FeaturedReelItem[];
   heroBadge: string;
   heroTitlePrefix: string;
   heroTitleAccent: string;

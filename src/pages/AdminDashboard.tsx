@@ -31,6 +31,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { AdminFeaturedReelEditor } from '../components/AdminFeaturedReelEditor';
 import { LightboxModal } from '../components/LightboxModal';
 import { SmartGalleryGrid } from '../components/SmartGalleryGrid';
 import { usePortfolio } from '../context/PortfolioContext';
@@ -746,6 +747,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onChange={handleBrandAvatarUpload}
               className="hidden"
             />
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('site-settings');
+                window.setTimeout(() => {
+                  document
+                    .getElementById('featured-reel-editor')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 80);
+              }}
+              className="flex h-10 items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-plaque)] px-3 font-mono-plaque text-[10px] tracking-[0.15em] text-[var(--text-primary)] uppercase transition-colors hover:border-[var(--accent-gallery)]"
+              title="Quản lý Dải Tranh Tiêu Biểu lướt ngang trên trang chủ"
+            >
+              <Sparkles
+                className="h-3.5 w-3.5 text-[var(--accent-gallery)]"
+                strokeWidth={1.5}
+              />
+              <span>Dải Tranh Tiêu Biểu</span>
+            </button>
 
             <button
               type="button"
@@ -1960,6 +1981,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
               </section>
+
+              {/* Section 0B: Featured Projects Left-to-Right Showcase Reel Manager */}
+              <AdminFeaturedReelEditor
+                siteSettings={siteSettings}
+                projects={projects}
+                updateSiteSettings={updateSiteSettings}
+                showToast={showToast}
+                isBusy={isBusy}
+                setIsBusy={setIsBusy}
+              />
 
               {/* Section A: Brand Name & Hero Manifesto */}
               <section className="space-y-5 border border-[var(--border-hairline)] bg-[var(--bg-plaque)] p-5 sm:p-7">

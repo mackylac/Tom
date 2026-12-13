@@ -230,6 +230,21 @@ export async function sanitizeBase64BeforeCloudSave(
     );
   }
 
+  const cleanFeaturedReel = Array.isArray(siteSettings.featuredReelItems)
+    ? await Promise.all(
+        siteSettings.featuredReelItems.map(async (item, idx) => {
+          if (item.imageUrl.startsWith('data:image/')) {
+            const uploadedUrl = await uploadDataUrlToSupabaseStorage(
+              item.imageUrl,
+              `featured-reel-${idx + 1}`
+            );
+            return { ...item, imageUrl: uploadedUrl };
+          }
+          return item;
+        })
+      )
+    : siteSettings.featuredReelItems;
+
   const cleanProjects = await Promise.all(
     projects.map(async (proj) => {
       let cover = proj.coverImage;
@@ -266,6 +281,9 @@ export async function sanitizeBase64BeforeCloudSave(
     siteSettings: {
       ...siteSettings,
       brandAvatar: cleanAvatar,
+      ...(cleanFeaturedReel !== undefined
+        ? { featuredReelItems: cleanFeaturedReel }
+        : {}),
     },
   };
 }

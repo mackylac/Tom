@@ -1,11 +1,17 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { Blur } from '@animate-ui/react/primitives/effects/blur';
 import {
-  CheckCircle2,
-  LampCeiling,
-  Lock,
-  SunMedium,
-} from 'lucide-react';
+  Highlight,
+  HighlightItem,
+} from '@animate-ui/react/primitives/effects/highlight';
+import { Magnetic } from '@animate-ui/react/primitives/effects/magnetic';
+import { Shine } from '@animate-ui/react/primitives/effects/shine';
+import { SlidingNumber } from '@animate-ui/react/primitives/texts/sliding-number';
+import { SplittingText } from '@animate-ui/react/primitives/texts/splitting';
+import { AnimatePresence, motion } from 'framer-motion';
+import { CheckCircle2, Lock } from 'lucide-react';
+import { FeaturedShowcaseReel } from '../components/FeaturedShowcaseReel';
+import { GalleryLightingToggler } from '../components/GalleryLightingToggler';
 import { MobileBottomDock } from '../components/MobileBottomDock';
 import { PhysicalFrame } from '../components/PhysicalFrame';
 import { usePortfolio } from '../context/PortfolioContext';
@@ -24,7 +30,7 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
     visibleProjects,
     siteSettings,
     lightingMode,
-    toggleLightingMode,
+    setLightingMode,
     activeCategory,
     setActiveCategory,
   } = usePortfolio();
@@ -97,11 +103,11 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 1.04, filter: 'blur(4px)' }}
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-      className="min-h-[100dvh] bg-[var(--bg-wall)] text-[var(--text-primary)]"
+      className="min-h-[100dvh] bg-transparent text-[var(--text-primary)]"
     >
-      {/* Adaptive Top Gallery Navigation Bar (Pure Visitor Exhibition Experience) */}
-      <header className="pt-safe sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-md">
-        <div className="mx-auto flex h-18 max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-20 sm:px-10 md:h-22 lg:px-16">
+      {/* Adaptive Top Gallery Navigation Bar (Liquid Glass Optical Surface) */}
+      <header className="pt-safe liquid-glass-header sticky top-0 z-30 border-b border-[var(--border-hairline)]">
+        <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-4 px-4 sm:h-22 sm:px-10 md:h-24 lg:px-16">
           {/* Studio Identity & Transparent Cutout Logo (Editable from /admin) */}
           <a
             href="#top"
@@ -109,17 +115,17 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
               e.preventDefault();
               scrollToTopHall();
             }}
-            className="group flex items-center gap-3.5 text-left md:gap-4"
+            className="group flex items-center gap-3.5 text-left sm:gap-4 md:gap-5"
           >
             {siteSettings.showAvatarInHeader !== false &&
               siteSettings.brandAvatar && (
                 <img
                   src={siteSettings.brandAvatar}
                   alt={siteSettings.brandName}
-                  className="bg-transparent border-none shadow-none object-contain h-11 md:h-14 w-auto transition-transform duration-500 hover:scale-105"
+                  className="bg-transparent border-none shadow-none object-contain h-16 sm:h-20 md:h-24 w-auto -my-2 shrink-0 transition-transform duration-500 hover:scale-105"
                 />
               )}
-            <div className="flex items-center gap-3.5 md:gap-4">
+            <div className="flex flex-col justify-center gap-0.5 lg:flex-row lg:items-baseline lg:gap-4">
               <span className="whitespace-nowrap text-2xl sm:text-3xl md:text-4xl font-serif font-semibold tracking-tight leading-none text-[var(--text-primary)]">
                 {siteSettings.brandName}
               </span>
@@ -129,43 +135,31 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
             </div>
           </a>
 
-          {/* Right Controls: Gallery Lighting Mode + Commission CTA */}
+          {/* Right Controls: Animate UI ThemeToggler + Magnetic Shine Commission CTA */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Gallery Lighting Mode Switcher */}
-            <button
-              type="button"
-              onClick={toggleLightingMode}
-              aria-label="Chuyển đổi chế độ ánh sáng phòng tranh"
-              className="flex h-10 shrink-0 items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-plaque)] px-2.5 font-mono-plaque text-[10px] tracking-[0.15em] whitespace-nowrap text-[var(--text-primary)] uppercase transition-all duration-300 hover:border-[var(--accent-gallery)] active:scale-[0.98] sm:px-3.5"
-            >
-              {lightingMode === 'daylight' ? (
-                <>
-                  <SunMedium
-                    className="h-3.5 w-3.5 text-[var(--accent-gallery)]"
-                    strokeWidth={1.5}
-                  />
-                  <span className="hidden sm:inline">Daylight Paper</span>
-                  <span className="text-[var(--text-muted)]">#F7F6F2</span>
-                </>
-              ) : (
-                <>
-                  <LampCeiling
-                    className="h-3.5 w-3.5 text-[var(--accent-gallery)]"
-                    strokeWidth={1.5}
-                  />
-                  <span className="hidden sm:inline">Spotlight Velvet</span>
-                  <span className="text-[var(--text-muted)]">#0E0E0E</span>
-                </>
-              )}
-            </button>
+            <GalleryLightingToggler
+              lightingMode={lightingMode}
+              onChangeLightingMode={setLightingMode}
+              variant="full"
+            />
 
-            <button
-              type="button"
-              onClick={scrollToContact}
-              className="hidden h-10 shrink-0 items-center gap-2 border border-[var(--text-primary)] bg-[var(--text-primary)] px-3.5 font-mono-plaque text-[10px] tracking-[0.16em] whitespace-nowrap text-[var(--bg-wall)] uppercase transition-all duration-300 hover:border-[var(--accent-gallery)] hover:bg-[var(--accent-gallery)] hover:text-[#FAF9F5] sm:flex"
-            >
-              <span>Đặt Lịch Tư Vấn</span>
-            </button>
+            <Magnetic strength={0.18} disableOnTouch className="hidden sm:block">
+              <Shine
+                enableOnHover
+                color="rgba(255, 248, 232, 0.35)"
+                opacity={0.42}
+                duration={850}
+                asChild
+              >
+                <button
+                  type="button"
+                  onClick={scrollToContact}
+                  className="flex h-10 shrink-0 items-center gap-2 border border-[var(--text-primary)] bg-[var(--text-primary)] px-3.5 font-mono-plaque text-[10px] tracking-[0.16em] whitespace-nowrap text-[var(--bg-wall)] uppercase transition-all duration-300 hover:border-[var(--accent-gallery)] hover:bg-[var(--accent-gallery)] hover:text-[#FAF9F5]"
+                >
+                  <span>Đặt Lịch Tư Vấn</span>
+                </button>
+              </Shine>
+            </Magnetic>
           </div>
         </div>
       </header>
@@ -176,71 +170,121 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
         <section className="border-b border-[var(--border-hairline)] pt-9 pb-8 sm:pt-12 sm:pb-12 md:pt-20 md:pb-16">
           <div className="grid grid-cols-1 items-end gap-6 sm:gap-8 lg:grid-cols-12">
             <div className="space-y-3 sm:space-y-4 lg:col-span-8">
-              <div className="font-mono-plaque text-[10px] tracking-[0.22em] text-[var(--accent-gallery)] uppercase sm:text-[11px]">
-                {siteSettings.heroBadge}
-              </div>
+              <Blur inView inViewOnce delay={60} initialBlur={6}>
+                <div className="font-mono-plaque text-[10px] tracking-[0.22em] text-[var(--accent-gallery)] uppercase sm:text-[11px]">
+                  {siteSettings.heroBadge}
+                </div>
+              </Blur>
               <h1 className="font-serif-gallery text-3xl leading-[1.08] font-normal tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-[68px] lg:leading-[1.06]">
-                {siteSettings.heroTitlePrefix}{' '}
+                <SplittingText
+                  type="words"
+                  text={siteSettings.heroTitlePrefix}
+                  stagger={0.045}
+                  className="inline"
+                />{' '}
                 <span className="font-normal text-[var(--accent-gallery)] italic">
-                  {siteSettings.heroTitleAccent}
+                  <SplittingText
+                    type="words"
+                    text={siteSettings.heroTitleAccent}
+                    delay={0.18}
+                    stagger={0.05}
+                    className="inline"
+                  />
                 </span>{' '}
-                {siteSettings.heroTitleSuffix}
+                <SplittingText
+                  type="words"
+                  text={siteSettings.heroTitleSuffix}
+                  delay={0.28}
+                  stagger={0.045}
+                  className="inline"
+                />
               </h1>
             </div>
 
-            <div className="space-y-3 border-l border-[var(--border-hairline)] pl-4 sm:space-y-4 sm:pl-5 lg:col-span-4">
+            <Blur
+              inView
+              inViewOnce
+              delay={180}
+              initialBlur={8}
+              className="space-y-3 border-l border-[var(--border-hairline)] pl-4 sm:space-y-4 sm:pl-5 lg:col-span-4"
+            >
               <p className="font-sans-gallery text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
                 {siteSettings.heroManifesto}
               </p>
               <div className="flex items-center justify-between font-mono-plaque text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
-                <span>
-                  EXHIBITS ON WALL:{' '}
-                  {String(visibleProjects.length).padStart(2, '0')}
+                <span className="flex items-center gap-1.5">
+                  <span>EXHIBITS ON WALL:</span>
+                  <SlidingNumber
+                    number={filteredProjects.length}
+                    padStart
+                    className="font-medium text-[var(--text-primary)]"
+                  />
                 </span>
                 <span>LIGHTING: {lightingMode.toUpperCase()}</span>
               </div>
-            </div>
+            </Blur>
           </div>
 
-          {/* Adaptive Category Filter Bar: Touch Horizontal Scroll-Snap on Mobile, Flex Wrap on Desktop */}
+          {/* Adaptive Category Filter Bar with Animate UI Spring Highlight Pill */}
           <nav
             ref={filterBarRef}
             aria-label="Bộ lọc danh mục tác phẩm"
-            className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory items-center gap-2 overflow-x-auto border-t border-[var(--border-hairline)] px-4 pt-5 sm:mx-0 sm:mt-10 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pt-6"
+            className="no-scrollbar -mx-4 mt-8 overflow-x-auto border-t border-[var(--border-hairline)] px-4 pt-5 sm:mx-0 sm:mt-10 sm:overflow-visible sm:px-0 sm:pt-6"
           >
-            {dynamicFilterTabs.map((category) => {
-              const isActive = activeCategory === category;
-              const count = categoryCounts[category] ?? 0;
+            <Highlight
+              mode="parent"
+              controlledItems
+              value={activeCategory}
+              className="border border-[var(--text-primary)] bg-[var(--text-primary)]"
+              containerClassName="flex snap-x snap-mandatory items-center gap-2 sm:flex-wrap"
+              transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+            >
+              {dynamicFilterTabs.map((category) => {
+                const isActive = activeCategory === category;
+                const count = categoryCounts[category] ?? 0;
 
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => {
-                    setActiveCategory(category);
-                    setActiveMobileSection('hall');
-                  }}
-                  className={`group flex min-h-[42px] shrink-0 snap-start items-center gap-2.5 border px-3.5 py-2 font-mono-plaque text-[10.5px] tracking-[0.15em] whitespace-nowrap uppercase transition-all duration-300 active:scale-[0.98] sm:px-4 sm:py-2.5 sm:text-[11px] ${
-                    isActive
-                      ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-wall)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-plaque)] text-[var(--text-secondary)] hover:border-[var(--accent-gallery)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <span>{category}</span>
-                  <span
-                    className={`px-1.5 py-0.5 text-[10px] ${
-                      isActive
-                        ? 'bg-[var(--bg-wall)]/20 text-[var(--bg-wall)]'
-                        : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'
-                    }`}
-                  >
-                    {String(count).padStart(2, '0')}
-                  </span>
-                </button>
-              );
-            })}
+                return (
+                  <HighlightItem key={category} value={category} asChild>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveCategory(category);
+                        setActiveMobileSection('hall');
+                      }}
+                      className={`group relative z-10 flex min-h-[42px] shrink-0 snap-start items-center gap-2.5 border px-3.5 py-2 font-mono-plaque text-[10.5px] tracking-[0.15em] whitespace-nowrap uppercase transition-colors duration-300 active:scale-[0.98] sm:px-4 sm:py-2.5 sm:text-[11px] ${
+                        isActive
+                          ? 'border-transparent text-[var(--bg-wall)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-plaque)]/80 text-[var(--text-secondary)] hover:border-[var(--accent-gallery)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <span>{category}</span>
+                      <span
+                        className={`px-1.5 py-0.5 text-[10px] ${
+                          isActive
+                            ? 'bg-[var(--bg-wall)]/20 text-[var(--bg-wall)]'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'
+                        }`}
+                      >
+                        <SlidingNumber number={count} padStart />
+                      </span>
+                    </button>
+                  </HighlightItem>
+                );
+              })}
+            </Highlight>
           </nav>
         </section>
+
+        {/* Continuous Left-to-Right Featured Showcase Reel (Editable in /admin) */}
+        <FeaturedShowcaseReel
+          items={siteSettings.featuredReelItems}
+          fallbackProjects={visibleProjects}
+          enabled={siteSettings.featuredReelEnabled !== false}
+          title={siteSettings.featuredReelTitle}
+          speedSeconds={siteSettings.featuredReelSpeedSeconds}
+          lightingMode={lightingMode}
+          onSelectProject={onSelectProject}
+        />
 
         {/* Adaptive Gallery Wall:
             - Mobile: 1-Column vertical feed with generous viewport framing & scroll-linked 3D
@@ -308,7 +352,7 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
                   <img
                     src={siteSettings.brandAvatar}
                     alt={siteSettings.curatorName || siteSettings.brandName}
-                    className="bg-transparent border-none shadow-none object-contain h-12 md:h-14 w-auto shrink-0 transition-transform duration-500 hover:scale-105"
+                    className="bg-transparent border-none shadow-none object-contain h-16 md:h-20 w-auto -my-2 shrink-0 transition-transform duration-500 hover:scale-105"
                   />
                   <div>
                     <div className="font-mono-plaque text-[9.5px] tracking-[0.18em] text-[var(--accent-gallery)] uppercase">
