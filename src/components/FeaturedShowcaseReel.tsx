@@ -351,7 +351,7 @@ export const FeaturedShowcaseReel: React.FC<FeaturedShowcaseReelProps> = ({
 
   const matboardBgClass =
     lightingMode === 'spotlight'
-      ? 'bg-[#181818] border-[#2E2D2A]'
+      ? 'bg-[#1D1C19] border-[#DFBE88]/28'
       : 'bg-[#FAF9F5] border-[#DFDCD3]';
 
   const renderFrameCard = (
@@ -385,7 +385,7 @@ export const FeaturedShowcaseReel: React.FC<FeaturedShowcaseReelProps> = ({
         <div
           className={`border p-[5px] transition-all duration-500 ${
             lightingMode === 'spotlight'
-              ? 'border-[#33312C] bg-[#131312] shadow-[0_14px_32px_-12px_rgba(0,0,0,0.75)] group-hover/card:border-[var(--accent-gallery)] group-hover/card:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.9),0_0_24px_-6px_rgba(200,169,126,0.28)]'
+              ? 'border-[#DFBE88]/55 bg-[#171614] shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85),0_0_24px_-4px_rgba(223,190,136,0.32)] group-hover/card:border-[#F0D5A2] group-hover/card:shadow-[0_24px_52px_-10px_rgba(0,0,0,0.92),0_0_38px_-2px_rgba(223,190,136,0.52)]'
               : 'border-[#252422] bg-[#1B1A18] shadow-[0_14px_30px_-14px_rgba(18,17,15,0.28)] group-hover/card:border-[var(--accent-gallery)] group-hover/card:shadow-[0_24px_46px_-12px_rgba(18,17,15,0.38)]'
           }`}
         >
@@ -530,10 +530,10 @@ export const FeaturedShowcaseReel: React.FC<FeaturedShowcaseReelProps> = ({
                     }
                     modalSwipeStartXRef.current = null;
                   }}
-                  className="relative flex max-h-[90dvh] w-full max-w-[95vw] flex-col border border-[#383631] bg-[#141413] p-2 shadow-[0_32px_90px_rgba(0,0,0,0.85)] sm:max-w-[86vw] sm:p-3 lg:max-w-5xl"
+                  className="relative flex max-h-[90dvh] w-full max-w-[95vw] flex-col border border-[#DFBE88]/45 bg-[#141413] p-2 shadow-[0_32px_90px_rgba(0,0,0,0.85),0_0_34px_-6px_rgba(223,190,136,0.28)] sm:max-w-[86vw] sm:p-3 lg:max-w-5xl"
                 >
                   {/* Inner Archival Matboard Shell */}
-                  <div className="flex min-h-0 flex-1 flex-col border border-[#2A2926] bg-[#191918] p-2.5 sm:p-4">
+                  <div className="flex min-h-0 flex-1 flex-col border border-[#DFBE88]/20 bg-[#191918] p-2.5 sm:p-4">
                     {/* Large Uncropped Detail Image Canvas (Tap / Click to toggle 1.85x Detail Zoom) */}
                     <div
                       onClick={() => setIsZoomed((z) => !z)}

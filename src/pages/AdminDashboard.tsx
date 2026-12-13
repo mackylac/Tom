@@ -1894,7 +1894,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&h=400&q=85'
                       }
                       alt={siteSettings.brandName}
-                      className="bg-transparent border-none shadow-none object-contain h-16 md:h-20 w-auto transition-transform duration-500 hover:scale-105"
+                      className="brand-logo-adaptive bg-transparent border-none shadow-none object-contain h-16 md:h-20 w-auto transition-transform duration-500 hover:scale-105"
                     />
                     <span className="font-mono-plaque text-[9.5px] tracking-[0.16em] text-[var(--text-muted)] uppercase">
                       HIỂN THỊ TRỰC TIẾP (KHÔNG KHUNG)

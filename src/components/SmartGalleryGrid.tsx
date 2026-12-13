@@ -164,8 +164,8 @@ const Plate3DCard: React.FC<Plate3DCardProps> = ({
         }}
         className={`relative flex h-full w-full flex-col overflow-hidden border bg-[var(--bg-surface)] transition-[border-color,box-shadow] duration-500 will-change-transform ${
           isHovered
-            ? 'border-[var(--accent-gallery)] shadow-[0_24px_48px_-12px_rgba(0,0,0,0.45),0_0_24px_-4px_rgba(200,169,126,0.32)]'
-            : 'border-[var(--border-hairline)]'
+            ? 'border-[var(--accent-gallery)] shadow-[0_24px_48px_-12px_rgba(0,0,0,0.55),0_0_32px_-2px_rgba(223,190,136,0.42)]'
+            : 'border-[var(--border-hairline)] shadow-[0_10px_28px_-14px_rgba(0,0,0,0.28)] dark:border-[#DFBE88]/40 dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85),0_0_22px_-6px_rgba(223,190,136,0.26)]'
         }`}
       >
         {/* Luxury Specular Border & Glass Glare Layer on Hover */}

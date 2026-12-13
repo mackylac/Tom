@@ -122,7 +122,7 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
                 <img
                   src={siteSettings.brandAvatar}
                   alt={siteSettings.brandName}
-                  className="bg-transparent border-none shadow-none object-contain h-16 sm:h-20 md:h-24 w-auto -my-2 shrink-0 transition-transform duration-500 hover:scale-105"
+                  className="brand-logo-adaptive bg-transparent border-none shadow-none object-contain h-16 sm:h-20 md:h-24 w-auto -my-2 shrink-0 transition-transform duration-500 hover:scale-105"
                 />
               )}
             <div className="flex flex-col justify-center gap-0.5 lg:flex-row lg:items-baseline lg:gap-4">
@@ -253,16 +253,16 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
                       }}
                       className={`group relative z-10 flex min-h-[42px] shrink-0 snap-start items-center gap-2.5 border px-3.5 py-2 font-mono-plaque text-[10.5px] tracking-[0.15em] whitespace-nowrap uppercase transition-colors duration-300 active:scale-[0.98] sm:px-4 sm:py-2.5 sm:text-[11px] ${
                         isActive
-                          ? 'border-transparent text-[var(--bg-wall)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--bg-plaque)]/80 text-[var(--text-secondary)] hover:border-[var(--accent-gallery)] hover:text-[var(--text-primary)]'
+                          ? 'border-transparent font-medium text-[var(--bg-wall)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-plaque)] text-[var(--text-primary)]/90 hover:border-[var(--accent-gallery)] hover:text-[var(--accent-gallery)]'
                       }`}
                     >
                       <span>{category}</span>
                       <span
                         className={`px-1.5 py-0.5 text-[10px] ${
                           isActive
-                            ? 'bg-[var(--bg-wall)]/20 text-[var(--bg-wall)]'
-                            : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'
+                            ? 'bg-[var(--bg-wall)]/18 text-[var(--bg-wall)]'
+                            : 'border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                         }`}
                       >
                         <SlidingNumber number={count} padStart />
@@ -352,7 +352,7 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
                   <img
                     src={siteSettings.brandAvatar}
                     alt={siteSettings.curatorName || siteSettings.brandName}
-                    className="bg-transparent border-none shadow-none object-contain h-16 md:h-20 w-auto -my-2 shrink-0 transition-transform duration-500 hover:scale-105"
+                    className="brand-logo-adaptive bg-transparent border-none shadow-none object-contain h-16 md:h-20 w-auto -my-2 shrink-0 transition-transform duration-500 hover:scale-105"
                   />
                   <div>
                     <div className="font-mono-plaque text-[9.5px] tracking-[0.18em] text-[var(--accent-gallery)] uppercase">

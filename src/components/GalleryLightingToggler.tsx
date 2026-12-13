@@ -110,7 +110,7 @@ export const GalleryLightingToggler: React.FC<GalleryLightingTogglerProps> = ({
                 type="button"
                 onClick={triggerToggle}
                 aria-label="Chuyển đổi chế độ ánh sáng phòng tranh"
-                className="flex h-10 shrink-0 items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-plaque)]/85 px-2.5 font-mono-plaque text-[10px] tracking-[0.15em] whitespace-nowrap text-[var(--text-primary)] uppercase backdrop-blur-md transition-all duration-300 hover:border-[var(--accent-gallery)] active:scale-[0.98] sm:px-3.5"
+                className="flex h-10 shrink-0 items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-plaque)] px-2.5 font-mono-plaque text-[10px] tracking-[0.15em] whitespace-nowrap text-[var(--text-primary)] uppercase backdrop-blur-md transition-all duration-300 hover:border-[var(--accent-gallery)] active:scale-[0.98] sm:px-3.5"
               >
                 {!isSpotlight ? (
                   <>
@@ -128,7 +128,7 @@ export const GalleryLightingToggler: React.FC<GalleryLightingTogglerProps> = ({
                       strokeWidth={1.5}
                     />
                     <span className="hidden sm:inline">Spotlight Velvet</span>
-                    <span className="text-[var(--text-muted)]">#0E0E0E</span>
+                    <span className="text-[var(--text-secondary)]">#0E0E0E</span>
                   </>
                 )}
               </button>

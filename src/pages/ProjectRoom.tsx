@@ -113,7 +113,7 @@ export const ProjectRoom: React.FC<ProjectRoomProps> = ({
                   <img
                     src={siteSettings.brandAvatar}
                     alt={siteSettings.brandName}
-                    className="bg-transparent border-none shadow-none object-contain h-14 sm:h-18 md:h-22 w-auto -my-2 shrink-0 transition-transform duration-500 hover:scale-105"
+                    className="brand-logo-adaptive bg-transparent border-none shadow-none object-contain h-14 sm:h-18 md:h-22 w-auto -my-2 shrink-0 transition-transform duration-500 hover:scale-105"
                   />
                 )}
               <span className="whitespace-nowrap text-2xl sm:text-3xl md:text-4xl font-serif font-semibold tracking-tight leading-none text-[var(--text-primary)]">

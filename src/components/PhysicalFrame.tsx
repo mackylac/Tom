@@ -61,24 +61,34 @@ export const PhysicalFrame: React.FC<PhysicalFrameProps> = ({
         : 'frame-molding-matte-black';
 
   // Raised 3D Outer Molding Rim border accent color matching the physical material
+  // In Spotlight Velvet (#0E0E0E), adds a warm champagne-gold rim glow so dark frames stand out crisply
   const outerRimAccentStyle: React.CSSProperties =
-    project.frameStyle === 'gallery-oak'
+    lightingMode === 'spotlight'
       ? {
-          border: '2px solid rgba(214, 176, 128, 0.42)',
+          border:
+            project.frameStyle === 'matte-black'
+              ? '1.5px solid rgba(226, 198, 148, 0.56)'
+              : '1.5px solid rgba(235, 208, 158, 0.62)',
           boxShadow:
-            'inset 0 1px 2px rgba(255, 244, 224, 0.35), 0 8px 20px rgba(20, 14, 8, 0.28)',
+            'inset 0 1px 1px rgba(255, 244, 218, 0.36), 0 0 26px -4px rgba(223, 190, 136, 0.34)',
         }
-      : project.frameStyle === 'brushed-bronze'
+      : project.frameStyle === 'gallery-oak'
         ? {
-            border: '2px solid rgba(226, 198, 148, 0.45)',
+            border: '2px solid rgba(214, 176, 128, 0.42)',
             boxShadow:
-              'inset 0 1px 2px rgba(255, 238, 198, 0.38), 0 8px 20px rgba(18, 14, 8, 0.32)',
+              'inset 0 1px 2px rgba(255, 244, 224, 0.35), 0 8px 20px rgba(20, 14, 8, 0.28)',
           }
-        : {
-            border: '2px solid rgba(255, 255, 255, 0.14)',
-            boxShadow:
-              'inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 8px 20px rgba(0, 0, 0, 0.42)',
-          };
+        : project.frameStyle === 'brushed-bronze'
+          ? {
+              border: '2px solid rgba(226, 198, 148, 0.45)',
+              boxShadow:
+                'inset 0 1px 2px rgba(255, 238, 198, 0.38), 0 8px 20px rgba(18, 14, 8, 0.32)',
+            }
+          : {
+              border: '2px solid rgba(255, 255, 255, 0.14)',
+              boxShadow:
+                'inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 8px 20px rgba(0, 0, 0, 0.42)',
+            };
 
   // Aspect ratio of the cover artwork window inside the frame
   const aspectClass =
@@ -327,8 +337,8 @@ export const PhysicalFrame: React.FC<PhysicalFrameProps> = ({
             <div
               className={`mt-2.5 flex items-center justify-between font-mono-plaque text-[9px] tracking-[0.2em] uppercase sm:mt-3 sm:text-[10px] ${
                 resolvedMatboard === 'charcoal'
-                  ? 'text-neutral-500'
-                  : 'text-neutral-400'
+                  ? 'text-[#D0C8BA]'
+                  : 'text-neutral-500'
               }`}
             >
               <span>ARCHIVE № {project.exhibitNumber}</span>
